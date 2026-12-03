@@ -2,7 +2,8 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from pages import CartPage, CheckoutPage
+from data import users
+from pages import CartPage, CheckoutPage, InventoryPage
 
 pytestmark = [pytest.mark.ui, allure.feature("Cart & checkout")]
 
@@ -79,3 +80,22 @@ def test_checkout_form_validation(inventory_page, first, last, postal, expected_
     checkout.fill_info(first, last, postal)
 
     expect(checkout.error).to_contain_text(expected_error)
+
+
+@pytest.mark.regression
+@pytest.mark.xfail(
+    strict=True, reason="Known defect: problem_user's Last Name input writes into First Name"
+)
+def test_checkout_form_keeps_each_field(login_page):
+    login_page.login_as(users.PROBLEM)
+    inventory = InventoryPage(login_page.page)
+    inventory.add_to_cart(BACKPACK)
+    inventory.go_to_cart()
+    CartPage(login_page.page).checkout()
+
+    checkout = CheckoutPage(login_page.page)
+    checkout.first_name.fill("Ada")
+    checkout.last_name.fill("Lovelace")
+
+    expect(checkout.first_name).to_have_value("Ada")
+    expect(checkout.last_name).to_have_value("Lovelace")
