@@ -14,6 +14,7 @@ markers = [
     "api: HTTP tests against restful-booker",
     "a11y: WCAG accessibility scans with axe-core",
     "mobile: runs in a phone-sized context (Pixel 7 profile)",
+    "perf: response-time budgets for user actions",
 ]
 filterwarnings = [
     # Raised by pytest-playwright's own base_url fixture, not by this suite.
