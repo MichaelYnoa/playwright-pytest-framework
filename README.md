@@ -13,6 +13,7 @@ UI and API test automation in Python with **Playwright** and **Pytest**: Page Ob
 |---|---|---|
 | UI | [saucedemo.com](https://www.saucedemo.com) | Login (happy path, locked-out user, validation), product sorting, cart, full checkout, order totals, known defects |
 | Browser health | [saucedemo.com](https://www.saucedemo.com) | JS exceptions, console errors and failing HTTP responses during a full purchase journey |
+| Performance | [saucedemo.com](https://www.saucedemo.com) | Response-time budgets for login and sorting, catching the demo app's slow user |
 | Mobile | [saucedemo.com](https://www.saucedemo.com) | Purchase flow, single-column layout, no horizontal scroll and side-menu logout on a Pixel 7 profile |
 | Accessibility | [saucedemo.com](https://www.saucedemo.com) | WCAG 2.2 A/AA scans with axe-core on every screen of the purchase flow, including error states |
 | API | [restful-booker](https://restful-booker.herokuapp.com) | Token auth, full CRUD on bookings, filtering, strict response contracts (pydantic), authorization on write operations |
@@ -28,6 +29,7 @@ UI and API test automation in Python with **Playwright** and **Pytest**: Page Ob
 - **Mobile emulation**: tests marked `mobile` run in a Pixel 7 context (viewport, touch, user agent) through a `browser_context_args` override, so traces and failure screenshots keep working.
 - **Cross-browser**: Chromium and Firefox in one run, 4 workers via `pytest-xdist`.
 - **Known defects tracked, not hidden**: `xfail(strict=True)` documents real bugs in the demo app (broken product images, a checkout field that writes into the wrong input, JS exceptions that silently drop cart items). If one gets fixed, its test flips to failing so the marker gets removed.
+- **Performance budgets**: user actions are timed from the click to the visible result and must finish within `ACTION_BUDGET_MS` (2 s by default). Timings are added to the report.
 - **Catching what the UI hides**: a `browser_health` fixture records uncaught JS exceptions, console errors and HTTP errors from the app under test (third-party telemetry is ignored), and attaches them to the report when a test fails.
 - **Debuggable failures**: a screenshot is attached to the Allure report, and the Playwright trace is uploaded as a CI artifact.
 - **Readable reports**: every page action and API call is an Allure step, API responses are attached, and failures are grouped into categories (regressions, timeouts, known defects).
@@ -37,7 +39,7 @@ UI and API test automation in Python with **Playwright** and **Pytest**: Page Ob
 
 ```
 ├── api/                 # API client (Playwright APIRequestContext)
-├── utils/               # Shared helpers (axe accessibility checks, browser health monitor)
+├── utils/               # Shared helpers (axe accessibility, browser health, timing)
 │   ├── booking_client.py
 │   └── schemas.py       # Response contracts (pydantic)
 ├── pages/               # Page Objects
@@ -69,6 +71,7 @@ pytest -m smoke                          # critical path only
 pytest -m api                            # API only
 pytest -m a11y                           # accessibility scans only
 pytest -m mobile                         # phone-sized context only
+pytest -m perf                           # performance budgets only
 pytest --browser firefox --headed        # watch it run
 pytest -n 4 --browser chromium --browser firefox   # parallel, cross-browser
 ```
@@ -84,6 +87,7 @@ To see the report locally (needs Java): `allure serve allure-results`
 | `ui` / `api` | Test layer |
 | `a11y` | Accessibility scans |
 | `mobile` | Phone-sized context |
+| `perf` | Response-time budgets |
 
 ## CI pipeline
 
