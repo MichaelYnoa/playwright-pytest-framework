@@ -7,6 +7,7 @@ from config.settings import settings
 from data import users
 from data.bookings import booking_payload
 from pages import InventoryPage, LoginPage
+from utils.browser_health import BrowserHealth
 
 # ---------- UI ----------
 
@@ -41,6 +42,12 @@ def page(page):
 
 
 @pytest.fixture
+def browser_health(page) -> BrowserHealth:
+    """Starts recording JS exceptions, console errors and HTTP errors on the page."""
+    return BrowserHealth(page, settings.ui_base_url)
+
+
+@pytest.fixture
 def login_page(page) -> LoginPage:
     return LoginPage(page).open()
 
@@ -64,6 +71,8 @@ def pytest_runtest_makereport(item, call):
             name="screenshot on failure",
             attachment_type=allure.attachment_type.PNG,
         )
+        if "browser_health" in item.funcargs:
+            item.funcargs["browser_health"].attach()
 
 
 # ---------- API ----------
